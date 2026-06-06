@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>Çocuk Acil Akademi | Septik Şok 60 dk | iPad Tek Dosya</title>
+<style>
+:root{
+  --bg:#0f172a; --panel:#111827; --card:#1f2937; --muted:#94a3b8; --text:#f8fafc;
+  --green:#22c55e; --yellow:#facc15; --orange:#fb923c; --red:#ef4444; --blue:#38bdf8;
+  --border:#334155;
+}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#0f172a,#111827);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+header{position:sticky;top:0;z-index:10;background:rgba(15,23,42,.96);border-bottom:1px solid var(--border);padding:12px 14px}
+h1{font-size:18px;margin:0 0 6px}
+.small{color:var(--muted);font-size:13px;line-height:1.4}
+.timerbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.timer{font-size:30px;font-weight:800;letter-spacing:1px;background:#020617;border:1px solid var(--border);border-radius:14px;padding:8px 12px}
+.badge{border:1px solid var(--border);border-radius:999px;padding:6px 10px;font-size:13px;background:#020617}
+.badge.red{border-color:var(--red);color:#fecaca}
+.badge.green{border-color:var(--green);color:#bbf7d0}
+.badge.yellow{border-color:var(--yellow);color:#fef08a}
+main{padding:14px;max-width:1050px;margin:auto}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.timer{font-size:26px}}
+.card{background:rgba(31,41,55,.92);border:1px solid var(--border);border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:0 8px 18px rgba(0,0,0,.2)}
+.card h2{font-size:17px;margin:0 0 10px}
+.card h3{font-size:15px;margin:12px 0 7px;color:#dbeafe}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:600px){.row{grid-template-columns:1fr}}
+button{width:100%;border:1px solid var(--border);background:#0b1220;color:var(--text);padding:12px;border-radius:14px;font-weight:650;font-size:15px;text-align:left;cursor:pointer}
+button:active{transform:scale(.99)}
+button.done{border-color:var(--green);background:rgba(34,197,94,.14)}
+button.warn{border-color:var(--orange)}
+button.danger{border-color:var(--red)}
+button.primary{border-color:var(--blue)}
+button.center{text-align:center}
+.vitals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:600px){.vitals{grid-template-columns:repeat(2,1fr)}}
+.vital{background:#020617;border:1px solid var(--border);border-radius:14px;padding:10px}
+.vital span{display:block;color:var(--muted);font-size:12px}
+.vital strong{font-size:18px}
+.log{max-height:330px;overflow:auto;background:#020617;border:1px solid var(--border);border-radius:14px;padding:10px;font-size:13px;line-height:1.5}
+.log div{border-bottom:1px solid #1e293b;padding:6px 0}
+.hidden{display:none}
+.phase{border-left:4px solid var(--blue);padding-left:10px}
+.progress{height:10px;background:#020617;border:1px solid var(--border);border-radius:999px;overflow:hidden;margin-top:8px}
+.progress > div{height:100%;width:0%;background:linear-gradient(90deg,var(--green),var(--yellow),var(--red));transition:.3s}
+.kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.kpi div{background:#020617;border:1px solid var(--border);border-radius:12px;padding:10px}
+.kpi b{display:block;font-size:18px}
+.footer-actions{position:sticky;bottom:0;background:rgba(15,23,42,.95);border-top:1px solid var(--border);padding:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:600px){.footer-actions{grid-template-columns:1fr}}
+.ok{color:#bbf7d0}.bad{color:#fecaca}.mid{color:#fde68a}.blue{color:#bae6fd}
+ul{padding-left:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Çocuk Acil Akademi — İlk 60 Dakikada Septik Şok Simülasyonu</h1>
+  <div class="small">Gerçek zamanlı eğitim modeli: bilgi kademeli açılır, kararlar hastanın gidişatını değiştirir, süre yönetimi ve debriefing zorunludur.</div>
+  <div class="timerbar">
+    <div class="timer" id="timer">00:00</div>
+    <div class="badge" id="phaseBadge">Brifing</div>
+    <div class="badge red" id="riskBadge">Risk: Kritik</div>
+    <div class="badge yellow" id="scoreBadge">Puan: 0</div>
+  </div>
+  <div class="progress"><div id="progress"></div></div>
+</header>
+
+<main>
+<div class="grid">
+<section>
+  <div class="card" id="briefing">
+    <h2>0. Brifing</h2>
+    <p>Bu vaka, çocuk acilde septik şok şüphesi olan bir hastanın <b>ilk 60 dakika yönetimini</b> öğretmek için hazırlanmıştır.</p>
+    <ul>
+      <li>Eğitici tüm bilgileri baştan vermez.</li>
+      <li>Katılımcı değerlendirme yaptıkça veri açılır.</li>
+      <li>Geciken doğru kararlar hastayı kötüleştirir.</li>
+      <li>Her kritik adım süreye göre puanlanır.</li>
+    </ul>
+    <button class="primary center" onclick="startSim()">Simülasyonu Başlat</button>
+  </div>
+
+  <div class="card hidden" id="caseIntro">
+    <h2>1. Kapıdaki Çocuk | 0–5 dk</h2>
+    <div class="phase">
+      <p><b>Hasta:</b> 3 yaş erkek, 14 kg</p>
+      <p><b>Başvuru:</b> 2 gündür ateş, son 6 saattir halsizlik ve morarma</p>
+      <p><b>Başlangıç bilgisi:</b> Aile “uykulu gibi, bizi tanımıyor” diyor.</p>
+    </div>
+    <h3>İlk kararınız nedir?</h3>
+    <div class="row">
+      <button onclick="action('pat')">PAT yap</button>
+      <button onclick="action('abcde')">ABCDE değerlendir</button>
+      <button onclick="action('monitor')">Monitör + SpO₂ + TA bağla</button>
+      <button class="warn" onclick="action('labs_early')">Önce laboratuvar iste</button>
+    </div>
+  </div>
+
+  <div class="card hidden" id="assessment">
+    <h2>2. Kademeli Değerlendirme | 5–10 dk</h2>
+    <div id="openedData"></div>
+    <h3>Devam eden kararlar</h3>
+    <div class="row">
+      <button onclick="action('oxygen')">Oksijen başla</button>
+      <button onclick="action('ivio')">IV/IO damar yolu aç</button>
+      <button onclick="action('glucose')">Kapiller glukoz bak</button>
+      <button onclick="action('recognize_shock')">Septik şok olarak tanı</button>
+    </div>
+  </div>
+
+  <div class="card hidden" id="treatment">
+    <h2>3. Tedavi Penceresi | 10–30 dk</h2>
+    <p class="small">Bu bölümde kritik sepsis girişimleri zamana duyarlıdır.</p>
+    <div class="row">
+      <button onclick="action('bolus1')">10–20 ml/kg izotonik sıvı bolusu</button>
+      <button onclick="action('antibiotic')">İlk geniş spektrum antibiyotik</button>
+      <button onclick="action('culture')">Kan kültürü al</button>
+      <button onclick="action('vasopressor')">Sıvıya yanıtsızsa vazopressör başla</button>
+      <button onclick="action('reassess')">Her bolus sonrası yeniden değerlendir</button>
+      <button class="danger" onclick="action('wrong_delay')">Gözlemde beklet</button>
+    </div>
+  </div>
+
+  <div class="card hidden" id="evolution">
+    <h2>4. Hasta Evrimi | 30–45 dk</h2>
+    <p id="evolutionText">Hasta, verilen tedavilere göre değişecek.</p>
+    <div class="row">
+      <button onclick="action('picu')">Çocuk yoğun bakım ile görüş</button>
+      <button onclick="action('transfer')">Transfer/yatış planını başlat</button>
+      <button onclick="action('parent')">Aileyi bilgilendir</button>
+      <button onclick="action('urine')">İdrar çıkışı ve laktat izlemi planla</button>
+    </div>
+  </div>
+
+  <div class="card hidden" id="finalDecision">
+    <h2>5. Son Karar | 45–60 dk</h2>
+    <p>Bu hasta için son kararınızı verin.</p>
+    <div class="row">
+      <button class="danger" onclick="finish('taburcu')">Taburcu et</button>
+      <button class="warn" onclick="finish('servis')">Servise yatır</button>
+      <button onclick="finish('cyb')">Çocuk yoğun bakım yatışı</button>
+      <button onclick="finish('transfer')">ÇYB yoksa güvenli transfer</button>
+    </div>
+  </div>
+
+  <div class="card hidden" id="debrief">
+    <h2>6. Debriefing ve Eğitici Raporu</h2>
+    <div id="report"></div>
+  </div>
+</section>
+
+<aside>
+  <div class="card">
+    <h2>Canlı Vital Bulgular</h2>
+    <div class="vitals">
+      <div class="vital"><span>Kalp hızı</span><strong id="hr">168/dk</strong></div>
+      <div class="vital"><span>Solunum</span><strong id="rr">42/dk</strong></div>
+      <div class="vital"><span>SpO₂</span><strong id="spo2">%91</strong></div>
+      <div class="vital"><span>TA</span><strong id="bp">78/42</strong></div>
+      <div class="vital"><span>Kapiller dolum</span><strong id="crt">5 sn</strong></div>
+      <div class="vital"><span>Bilinç</span><strong id="mental">Letarjik</strong></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Açılan Klinik Veriler</h2>
+    <div id="dataPanel" class="small">Henüz veri açılmadı. Katılımcı değerlendirme yaptıkça bilgiler burada görünür.</div>
+  </div>
+
+  <div class="card">
+    <h2>Süreye Duyarlı Göstergeler</h2>
+    <div class="kpi">
+      <div>PAT <b id="kPat">—</b></div>
+      <div>ABCDE <b id="kAbcde">—</b></div>
+      <div>Oksijen <b id="kOxygen">—</b></div>
+      <div>IV/IO <b id="kIv">—</b></div>
+      <div>Sıvı <b id="kBolus">—</b></div>
+      <div>Antibiyotik <b id="kAbx">—</b></div>
+      <div>Vazopressör <b id="kVaso">—</b></div>
+      <div>ÇYB/Transfer <b id="kTransfer">—</b></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Olay Günlüğü</h2>
+    <div class="log" id="log"></div>
+  </div>
+</aside>
+</div>
+</main>
+
+<div class="footer-actions">
+  <button class="center" onclick="pauseResume()" id="pauseBtn">Duraklat</button>
+  <button class="center" onclick="forceWorsen()">Eğitici: Kötüleştir</button>
+  <button class="center" onclick="resetSim()">Yeniden Başlat</button>
+</div>
+
+<script>
+let sec=0, running=false, interval=null, score=0, deterioration=0;
+let actions={}, finished=false;
+
+const phaseMap = [
+  [0, "0–5 dk | Kapıdaki çocuk"],
+  [300, "5–10 dk | Değerlendirme"],
+  [600, "10–30 dk | Tedavi penceresi"],
+  [1800, "30–45 dk | Hasta evrimi"],
+  [2700, "45–60 dk | Son karar"],
+  [3600, "Debriefing"]
+];
+
+function fmt(s){let m=Math.floor(s/60), r=s%60; return String(m).padStart(2,'0')+":"+String(r).padStart(2,'0')}
+function log(msg, cls=""){document.getElementById("log").innerHTML += `<div class="${cls}"><b>${fmt(sec)}</b> — ${msg}</div>`; document.getElementById("log").scrollTop=99999}
+function setScore(delta){score+=delta; document.getElementById("scoreBadge").textContent="Puan: "+score}
+function mark(id){let el=document.getElementById(id); if(el) el.textContent=fmt(sec)}
+function show(id){document.getElementById(id).classList.remove("hidden")}
+function hide(id){document.getElementById(id).classList.add("hidden")}
+
+function startSim(){
+  hide("briefing"); show("caseIntro");
+  running=true; interval=setInterval(tick,1000);
+  log("Simülasyon başladı. Sadece kapıdaki çocuk bilgisi verildi.","blue");
+}
+
+function pauseResume(){
+  running=!running;
+  document.getElementById("pauseBtn").textContent = running ? "Duraklat" : "Devam Et";
+}
+
+function tick(){
+ if(!running || finished) return;
+ sec++;
+ document.getElementById("timer").textContent=fmt(sec);
+ document.getElementById("progress").style.width=Math.min(100, sec/3600*100)+"%";
+ updatePhase();
+ autoEvents();
+ updateVitals();
+ if(sec>=3600 && !finished){finish("timeout")}
+}
+
+function updatePhase(){
+ let p="Brifing";
+ for(let i=0;i<phaseMap.length;i++){ if(sec>=phaseMap[i][0]) p=phaseMap[i][1]; }
+ document.getElementById("phaseBadge").textContent=p;
+ if(sec>=300) show("assessment");
+ if(sec>=600) show("treatment");
+ if(sec>=1800) show("evolution");
+ if(sec>=2700) show("finalDecision");
+}
+
+function autoEvents(){
+ if(sec===180 && !actions.pat && !actions.abcde){ deterioration++; log("İlk 3 dakikada yapılandırılmış değerlendirme yapılmadı. Hasta daha soluk görünüyor.","bad");}
+ if(sec===420 && !actions.recognize_shock){ deterioration++; log("Şok hâlâ tanınmadı. Kapiller dolum uzuyor, bilinç daha kötü.","bad");}
+ if(sec===900 && !actions.bolus1){ deterioration++; log("İlk sıvı gecikti. Hipotansiyon derinleşiyor.","bad");}
+ if(sec===1800 && !actions.antibiotic){ deterioration++; log("İlk 30 dakikada antibiyotik verilmedi. Sepsis yükü artıyor.","bad");}
+ if(sec===2400 && actions.bolus1 && !actions.vasopressor){ log("Sıvı sonrası hipotansiyon sürüyor. Vazopressör gereksinimi düşünülmeli.","mid");}
+}
+
+function updateVitals(){
+ let hr=168+deterioration*12, rr=42+deterioration*4, spo2=91-deterioration*3;
+ let sys=78-deterioration*6, dia=42-deterioration*4, crt=5+deterioration;
+ let mental=deterioration>=3?"Bilinç bulanık":(deterioration>=2?"Somnolans":"Letarjik");
+
+ if(actions.oxygen){spo2+=4}
+ if(actions.bolus1){sys+=10; hr-=8; crt-=1}
+ if(actions.antibiotic && actions.bolus1){hr-=4}
+ if(actions.vasopressor){sys+=16; dia+=8; crt-=2; deterioration=Math.max(0,deterioration-1)}
+ if(actions.reassess){crt-=1}
+
+ document.getElementById("hr").textContent=Math.max(90,hr)+"/dk";
+ document.getElementById("rr").textContent=Math.max(20,rr)+"/dk";
+ document.getElementById("spo2").textContent="%"+Math.min(99,Math.max(70,spo2));
+ document.getElementById("bp").textContent=Math.max(50,sys)+"/"+Math.max(25,dia);
+ document.getElementById("crt").textContent=Math.max(2,crt)+" sn";
+ document.getElementById("mental").textContent=mental;
+ document.getElementById("riskBadge").textContent = deterioration>=3 ? "Risk: Çok kritik" : "Risk: Kritik";
+}
+
+function addData(html){
+ let dp=document.getElementById("dataPanel");
+ if(dp.textContent.startsWith("Henüz")) dp.innerHTML="";
+ dp.innerHTML += html;
+}
+
+function action(a){
+ if(actions[a]) return;
+ actions[a]=sec;
+ let btns=[...document.querySelectorAll("button")];
+ btns.forEach(b=>{ if(b.getAttribute("onclick") && b.getAttribute("onclick").includes("'"+a+"'")) b.classList.add("done") });
+
+ switch(a){
+  case "pat":
+   mark("kPat"); setScore(sec<=120?10:5);
+   log("PAT yapıldı: Görünüm bozuk, solunum eforu artmış, dolaşım soluk/kötü.","ok");
+   addData("<p><b>PAT:</b> Görünüm letarjik; solunum taşipne/efor artışı; dolaşım soluk, perifer soğuk.</p>");
+   break;
+  case "abcde":
+   mark("kAbcde"); setScore(sec<=300?10:5);
+   log("ABCDE başlatıldı.","ok");
+   addData("<p><b>ABCDE:</b> A açık. B: taşipne, hafif inleme. C: CRT 5 sn, zayıf periferik nabız. D: AVPU=V/P arası. E: ateş 39.5°C, peteşi yok.</p>");
+   break;
+  case "monitor":
+   setScore(5); log("Monitörizasyon yapıldı: taşikardi, hipotansiyon, düşük saturasyon saptandı.","ok");
+   addData("<p><b>Monitör:</b> HR 168/dk, RR 42/dk, SpO₂ %91, TA 78/42.</p>");
+   break;
+  case "labs_early":
+   setScore(-3); deterioration++;
+   log("Değerlendirme ve resüsitasyon öncesi laboratuvara odaklanıldı. Tedavi gecikme riski oluştu.","bad");
+   break;
+  case "oxygen":
+   mark("kOxygen"); setScore(sec<=300?8:4);
+   log("Oksijen başlandı.","ok");
+   addData("<p><b>Oksijen sonrası:</b> SpO₂ kısmen yükseliyor ancak dolaşım bozukluğu sürüyor.</p>");
+   break;
+  case "ivio":
+   mark("kIv"); setScore(sec<=600?10:5);
+   log("IV/IO erişim sağlandı.","ok");
+   break;
+  case "glucose":
+   setScore(4); log("Kapiller glukoz: 68 mg/dL.","ok");
+   addData("<p><b>Glukoz:</b> 68 mg/dL.</p>");
+   break;
+  case "recognize_shock":
+   setScore(sec<=600?15:8);
+   log("Hasta septik şok olarak tanındı. Sepsis paketi aktive edildi.","ok");
+   addData("<p><b>Klinik yorum:</b> Ateş + bilinç değişikliği + kötü perfüzyon + hipotansiyon: septik şok.</p>");
+   break;
+  case "bolus1":
+   mark("kBolus"); setScore(sec<=900?15:8);
+   log("10–20 ml/kg izotonik sıvı bolusu başlandı. Her bolus sonrası yeniden değerlendirme gerekli.","ok");
+   break;
+  case "antibiotic":
+   mark("kAbx"); setScore(sec<=1800?15:8);
+   log("Geniş spektrum antibiyotik uygulandı.","ok");
+   addData("<p><b>Laboratuvar:</b> pH 7.25, HCO₃ 15, laktat 5.2 mmol/L, WBC 18.400, CRP yüksek.</p>");
+   break;
+  case "culture":
+   setScore(5); log("Kan kültürü alındı; antibiyotik geciktirilmedi.","ok");
+   break;
+  case "vasopressor":
+   mark("kVaso"); setScore(sec<=2400?15:8);
+   log("Sıvıya dirençli şok için vazopressör başlandı.","ok");
+   document.getElementById("evolutionText").innerHTML="Vazopressör sonrası kan basıncı ve perfüzyon düzelmeye başladı. Yakın izlem sürüyor.";
+   break;
+  case "reassess":
+   setScore(8); log("Bolus sonrası akciğer, karaciğer, perfüzyon, TA ve bilinç yeniden değerlendirildi.","ok");
+   break;
+  case "wrong_delay":
+   setScore(-10); deterioration+=2;
+   log("Kritik hasta gözlemde bekletildi. Klinik kötüleşme gelişti.","bad");
+   break;
+  case "picu":
+   mark("kTransfer"); setScore(sec<=2700?10:5);
+   log("Çocuk yoğun bakım ile erken görüşüldü.","ok");
+   break;
+  case "transfer":
+   mark("kTransfer"); setScore(8);
+   log("Yatış/transfer güvenliği planlandı: kabul eden hekim, ilaç saatleri, vital trend ve damar yolu not edildi.","ok");
+   break;
+  case "parent":
+   setScore(4); log("Aileye kritik durum ve tedavi planı açıklandı.","ok");
+   break;
+  case "urine":
+   setScore(4); log("İdrar çıkışı, laktat ve perfüzyon izlemi planlandı.","ok");
+   break;
+ }
+ updateVitals();
+}
+
+function forceWorsen(){deterioration++; log("Eğitici müdahalesi: hasta kötüleştirildi.","mid"); updateVitals();}
+
+function finish(decision){
+ finished=true; running=false;
+ show("debrief");
+ let outcome="", cls="ok";
+ if(decision==="cyb" || decision==="transfer"){
+   if(actions.bolus1 && actions.antibiotic && (actions.vasopressor || score>70)){outcome="Hasta stabilize edilerek ÇYB/transfer sürecine alındı."; cls="ok"; setScore(10);}
+   else {outcome="Doğru hedef seçildi ancak stabilizasyon eksikleri var."; cls="mid";}
+ } else if(decision==="servis"){outcome="Hasta şok tablosunda olduğu için servis yatışı güvenli değil."; cls="bad"; setScore(-15);}
+ else if(decision==="taburcu"){outcome="Kritik hasta taburculuğu ciddi hasta güvenliği hatasıdır."; cls="bad"; setScore(-30);}
+ else {outcome="Süre doldu. İlk 60 dakika tamamlandı."; cls="mid";}
+
+ let missed=[];
+ if(!actions.pat) missed.push("PAT yapılmadı");
+ if(!actions.abcde) missed.push("ABCDE eksik");
+ if(!actions.oxygen) missed.push("Oksijen gecikti/eksik");
+ if(!actions.ivio) missed.push("IV/IO erişim eksik");
+ if(!actions.recognize_shock) missed.push("Septik şok tanınmadı");
+ if(!actions.bolus1) missed.push("Sıvı bolusu verilmedi");
+ if(!actions.antibiotic) missed.push("Antibiyotik verilmedi");
+ if(!actions.vasopressor) missed.push("Sıvıya dirençli şokta vazopressör düşünülmedi");
+ if(!actions.picu && !actions.transfer) missed.push("ÇYB/transfer planı yapılmadı");
+
+ document.getElementById("report").innerHTML = `
+  <h3>Sonuç</h3>
+  <p class="${cls}"><b>${outcome}</b></p>
+  <h3>Toplam Puan</h3>
+  <p><b>${score}</b> / hedef ≥80</p>
+  <h3>Zaman Göstergeleri</h3>
+  <ul>
+   <li>PAT: ${actions.pat?fmt(actions.pat):"yok"}</li>
+   <li>ABCDE: ${actions.abcde?fmt(actions.abcde):"yok"}</li>
+   <li>Oksijen: ${actions.oxygen?fmt(actions.oxygen):"yok"}</li>
+   <li>IV/IO: ${actions.ivio?fmt(actions.ivio):"yok"}</li>
+   <li>İlk sıvı: ${actions.bolus1?fmt(actions.bolus1):"yok"}</li>
+   <li>İlk antibiyotik: ${actions.antibiotic?fmt(actions.antibiotic):"yok"}</li>
+   <li>Vazopressör: ${actions.vasopressor?fmt(actions.vasopressor):"yok"}</li>
+  </ul>
+  <h3>Debriefing Soruları</h3>
+  <ol>
+   <li>İlk 5 dakikada çocuğun kritik olduğunu hangi bulgularla anladınız?</li>
+   <li>Şok tanısını geciktiren veya hızlandıran ekip davranışı neydi?</li>
+   <li>İlk sıvı, antibiyotik ve vazopressör zamanlaması uygun muydu?</li>
+   <li>Kapalı döngü iletişim ve görev dağılımı yeterli miydi?</li>
+   <li>Yarın nöbette bu vakadan sonra hangi davranışı değiştireceksiniz?</li>
+  </ol>
+  <h3>Eksik/Kritik Noktalar</h3>
+  <p>${missed.length?missed.join(", "):"Majör eksik yok."}</p>
+  <h3>Öğrenme Mesajları</h3>
+  <ul>
+   <li>Septik şokta ilk 60 dakika; tanı, oksijen, damar yolu, sıvı, antibiyotik, vazopressör ve ÇYB/transfer kararının birlikte yönetildiği dönemdir.</li>
+   <li>Laboratuvar sonucu beklemek resüsitasyonu geciktirmemelidir.</li>
+   <li>Her sıvı bolusundan sonra perfüzyon, akciğer bulguları, karaciğer, bilinç ve kan basıncı yeniden değerlendirilmelidir.</li>
+   <li>Sıvıya dirençli şokta vazopressör ve yoğun bakım planı geciktirilmemelidir.</li>
+  </ul>`;
+ log("Simülasyon sonlandırıldı. Debriefing raporu oluşturuldu.","blue");
+ document.getElementById("debrief").scrollIntoView({behavior:"smooth"});
+}
+
+function resetSim(){location.reload();}
+</script>
+</body>
+</html>
